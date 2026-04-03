@@ -11,6 +11,13 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
   ],
 
+  runtimeConfig: {
+    otelEndpoint: 'http://localhost:4318',
+    public: {
+      otelEnabled: true,
+    },
+  },
+
   devtools: {
     enabled: true,
   },

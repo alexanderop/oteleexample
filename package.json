@@ -15,7 +15,10 @@
     "typecheck": "nuxt typecheck",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "dev:full": "docker compose up -d && nuxt dev",
+    "aspire:up": "docker compose up -d",
+    "aspire:down": "docker compose down"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:dev",
