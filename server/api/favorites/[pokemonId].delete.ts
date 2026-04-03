@@ -14,5 +14,5 @@ export default defineEventHandler((event) => {
     db.delete(favorites).where(eq(favorites.pokemonId, pokemonId)).run()
     setResponseStatus(event, 204)
     return null
-  }, { 'db.system': 'sqlite', 'pokemon.id': pokemonId })
+  }, { 'db.system': 'sqlite', 'pokemon.id': pokemonId }, event.context._otelCtx)
 })

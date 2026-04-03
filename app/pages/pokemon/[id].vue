@@ -6,7 +6,6 @@ definePageMeta({
 const route = useRoute()
 const { data: pokemon, pending } = usePokemon(route.params.id as string)
 const { addFavorite, removeFavorite, isPending } = useFavoriteToggle()
-const { withSpan } = useTracing('pokemon-detail')
 
 const { data: favoritesData, refresh: refreshFavorites } = useFavorites()
 

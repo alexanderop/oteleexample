@@ -1,19 +1,23 @@
-import type { Attributes } from '@opentelemetry/api'
-import { SpanStatusCode, trace } from '@opentelemetry/api'
+import type { Attributes, Context } from '@opentelemetry/api'
+import { context, SpanStatusCode, trace } from '@opentelemetry/api'
 
 /**
  * Wraps a function with an OTel span that handles status and end() in all paths.
  * Works with both sync and async functions (better-sqlite3 is sync, $fetch is async).
+ *
+ * Pass `parentCtx` (from `event.context._otelCtx`) to nest under the request span.
  */
 export function withSpan<T>(
   tracerName: string,
   spanName: string,
   fn: () => T | Promise<T>,
   attributes?: Attributes,
+  parentCtx?: Context,
 ): T | Promise<T> {
   const tracer = trace.getTracer(tracerName)
+  const ctx = parentCtx ?? context.active()
 
-  return tracer.startActiveSpan(spanName, (span) => {
+  return tracer.startActiveSpan(spanName, {}, ctx, (span) => {
     if (attributes)
       span.setAttributes(attributes)
     try {

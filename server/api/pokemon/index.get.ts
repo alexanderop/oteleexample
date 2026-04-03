@@ -27,5 +27,5 @@ export default defineEventHandler(async (event) => {
       page,
       totalPages: Math.ceil(response.count / limit),
     }
-  }, { 'pokemon.page': page, 'pokemon.limit': limit })
+  }, { 'pokemon.page': page, 'pokemon.limit': limit }, event.context._otelCtx)
 })

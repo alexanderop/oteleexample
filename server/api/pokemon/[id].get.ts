@@ -35,5 +35,5 @@ export default defineEventHandler(async (event) => {
       })),
       abilities: pokemon.abilities.map(a => a.ability.name),
     }
-  }, { 'pokemon.id': id })
+  }, { 'pokemon.id': id }, event.context._otelCtx)
 })

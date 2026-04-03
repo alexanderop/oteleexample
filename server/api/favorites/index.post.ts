@@ -40,5 +40,5 @@ export default defineEventHandler(async (event) => {
     'db.system': 'sqlite',
     'pokemon.id': parsed.data.pokemonId,
     'pokemon.name': parsed.data.name,
-  })
+  }, event.context._otelCtx)
 })
