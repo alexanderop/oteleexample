@@ -38,5 +38,6 @@ catalogs:
     '@iconify-json/twemoji': ^1.2.5
 onlyBuiltDependencies:
   - '@parcel/watcher'
+  - better-sqlite3
   - esbuild
   - unrs-resolver
