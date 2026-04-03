@@ -63,7 +63,6 @@ async function toggleFavorite() {
           #{{ String(pokemon.id).padStart(3, '0') }}
         </p>
 
-        <!-- Inline favorite button -->
         <button
           class="btn mb-6"
           :disabled="isPending(pokemon.id)"
@@ -72,7 +71,6 @@ async function toggleFavorite() {
           {{ isFavorited ? '♥ Unfavorite' : '♡ Favorite' }}
         </button>
 
-        <!-- Types -->
         <div mb-4>
           <h2 text-lg font-semibold mb-2>
             Types
@@ -89,7 +87,6 @@ async function toggleFavorite() {
           </div>
         </div>
 
-        <!-- Physical -->
         <div mb-4 flex gap-8 justify-center>
           <div>
             <p text-sm opacity-50>
@@ -109,7 +106,6 @@ async function toggleFavorite() {
           </div>
         </div>
 
-        <!-- Stats -->
         <div mb-4>
           <h2 text-lg font-semibold mb-2>
             Stats
@@ -128,7 +124,6 @@ async function toggleFavorite() {
           </div>
         </div>
 
-        <!-- Abilities -->
         <div>
           <h2 text-lg font-semibold mb-2>
             Abilities

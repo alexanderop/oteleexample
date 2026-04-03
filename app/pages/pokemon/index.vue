@@ -27,7 +27,6 @@ const { data, pending, page, fetchPage } = usePokemonList()
         />
       </div>
 
-      <!-- Inline pagination -->
       <div flex gap-4 items-center justify-center>
         <button
           :disabled="page <= 1 || pending"

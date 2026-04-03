@@ -29,24 +29,14 @@ async function handleRemove(pokemonId: number) {
 
     <template v-else>
       <div gap-4 grid grid-cols-2 md:grid-cols-4 sm:grid-cols-3>
-        <div
-          v-for="fav in data!.favorites"
-          :key="fav.pokemonId"
-          border="~ gray-200 dark:gray-700" p-4 text-center rounded-lg
-        >
-          <NuxtLink :to="`/pokemon/${fav.pokemonId}`">
-            <img
-              :src="fav.spriteUrl"
-              :alt="fav.name"
-
-              image-rendering-pixelated mx-auto h-24 w-24
-            >
-            <p font-semibold mt-2 capitalize>
-              {{ fav.name }}
-            </p>
-          </NuxtLink>
+        <div v-for="fav in data!.favorites" :key="fav.pokemonId">
+          <PokemonCard
+            :id="fav.pokemonId"
+            :name="fav.name"
+            :sprite-url="fav.spriteUrl"
+          />
           <button
-            text-sm text-red-500 mt-2 opacity-75 hover:opacity-100
+            text-sm text-red-500 mt-1 opacity-75 hover:opacity-100
             :disabled="isPending(fav.pokemonId)"
             @click="handleRemove(fav.pokemonId)"
           >

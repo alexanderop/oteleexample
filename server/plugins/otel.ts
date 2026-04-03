@@ -28,7 +28,6 @@ export default defineNitroPlugin((nitroApp) => {
 
   const tracer = trace.getTracer('nitro-server')
 
-  // Auto-trace all API requests
   nitroApp.hooks.hook('request', (event) => {
     const path = getRequestURL(event).pathname
     if (path === '/api/__otel')
@@ -44,7 +43,6 @@ export default defineNitroPlugin((nitroApp) => {
     event.context._otelSpan = span
   })
 
-  // End spans after response
   nitroApp.hooks.hook('afterResponse', (event) => {
     const span = event.context._otelSpan
     if (span) {
@@ -54,7 +52,6 @@ export default defineNitroPlugin((nitroApp) => {
     }
   })
 
-  // End spans on error
   nitroApp.hooks.hook('error', (error, { event }) => {
     if (event) {
       const span = event.context._otelSpan
@@ -68,7 +65,6 @@ export default defineNitroPlugin((nitroApp) => {
     }
   })
 
-  // Graceful shutdown
   nitroApp.hooks.hook('close', async () => {
     await provider.shutdown()
   })
