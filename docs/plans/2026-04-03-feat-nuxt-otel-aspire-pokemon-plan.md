@@ -1,7 +1,7 @@
 ---
 title: "feat: Nuxt Pokemon Pokedex with OpenTelemetry + Aspire Dashboard"
 type: feat
-status: active
+status: completed
 date: 2026-04-03
 brainstorm: docs/brainstorms/2026-04-03-nuxt-otel-aspire-brainstorm.md
 ---
