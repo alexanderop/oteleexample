@@ -6,6 +6,7 @@ definePageMeta({
 const route = useRoute()
 const { data: pokemon, pending } = usePokemon(route.params.id as string)
 const { addFavorite, removeFavorite, isPending } = useFavoriteToggle()
+const { withSpan } = useTracing('pokemon-detail')
 
 const { data: favoritesData, refresh: refreshFavorites } = useFavorites()
 
@@ -16,17 +17,21 @@ const isFavorited = computed(() => {
 
 async function toggleFavorite() {
   if (!pokemon.value) return
-  if (isFavorited.value) {
-    await removeFavorite(pokemon.value.id)
-  }
-  else {
-    await addFavorite({
-      id: pokemon.value.id,
-      name: pokemon.value.name,
-      spriteUrl: pokemon.value.spriteUrl,
-    })
-  }
-  await refreshFavorites()
+  const p = pokemon.value
+
+  await withSpan('toggle-favorite', async (span) => {
+    span.setAttribute('pokemon.id', p.id)
+    span.setAttribute('pokemon.name', p.name)
+    span.setAttribute('action', isFavorited.value ? 'unfavorite' : 'favorite')
+
+    if (isFavorited.value) {
+      await removeFavorite(p.id)
+    }
+    else {
+      await addFavorite({ id: p.id, name: p.name, spriteUrl: p.spriteUrl })
+    }
+    await refreshFavorites()
+  })
 }
 </script>
 

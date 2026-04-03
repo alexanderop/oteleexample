@@ -1,3 +1,4 @@
+import { SpanStatusCode, trace } from '@opentelemetry/api'
 import { eq } from 'drizzle-orm'
 import { db } from '~/server/utils/db'
 import { favorites } from '~/server/database/schema'
@@ -9,8 +10,23 @@ export default defineEventHandler((event) => {
     throw createError({ statusCode: 400, statusMessage: 'Invalid Pokemon ID' })
   }
 
-  db.delete(favorites).where(eq(favorites.pokemonId, pokemonId)).run()
+  const tracer = trace.getTracer('drizzle')
 
-  setResponseStatus(event, 204)
-  return null
+  return tracer.startActiveSpan('db.favorites.delete', (span) => {
+    span.setAttribute('db.system', 'sqlite')
+    span.setAttribute('pokemon.id', pokemonId)
+    try {
+      db.delete(favorites).where(eq(favorites.pokemonId, pokemonId)).run()
+      span.setStatus({ code: SpanStatusCode.OK })
+      span.end()
+
+      setResponseStatus(event, 204)
+      return null
+    }
+    catch (e: unknown) {
+      span.setStatus({ code: SpanStatusCode.ERROR, message: String(e) })
+      span.end()
+      throw e
+    }
+  })
 })

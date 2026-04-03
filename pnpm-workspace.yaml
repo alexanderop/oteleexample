@@ -40,4 +40,5 @@ onlyBuiltDependencies:
   - '@parcel/watcher'
   - better-sqlite3
   - esbuild
+  - protobufjs
   - unrs-resolver

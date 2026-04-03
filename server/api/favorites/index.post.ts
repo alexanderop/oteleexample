@@ -1,5 +1,6 @@
-import { z } from 'zod/v4'
+import { SpanStatusCode, trace } from '@opentelemetry/api'
 import { eq } from 'drizzle-orm'
+import { z } from 'zod/v4'
 import { db } from '~/server/utils/db'
 import { favorites } from '~/server/database/schema'
 
@@ -17,21 +18,41 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Invalid request body' })
   }
 
-  const existing = db
-    .select()
-    .from(favorites)
-    .where(eq(favorites.pokemonId, parsed.data.pokemonId))
-    .get()
+  const tracer = trace.getTracer('drizzle')
 
-  if (existing) {
-    throw createError({ statusCode: 409, statusMessage: 'Already favorited' })
-  }
+  return tracer.startActiveSpan('db.favorites.insert', (span) => {
+    span.setAttribute('db.system', 'sqlite')
+    span.setAttribute('pokemon.id', parsed.data.pokemonId)
+    span.setAttribute('pokemon.name', parsed.data.name)
+    try {
+      const existing = db
+        .select()
+        .from(favorites)
+        .where(eq(favorites.pokemonId, parsed.data.pokemonId))
+        .get()
 
-  const result = db.insert(favorites).values({
-    pokemonId: parsed.data.pokemonId,
-    name: parsed.data.name,
-    spriteUrl: parsed.data.spriteUrl,
-  }).returning().get()
+      if (existing) {
+        span.setStatus({ code: SpanStatusCode.ERROR, message: 'Already favorited' })
+        span.end()
+        throw createError({ statusCode: 409, statusMessage: 'Already favorited' })
+      }
 
-  return { favorite: result }
+      const result = db.insert(favorites).values({
+        pokemonId: parsed.data.pokemonId,
+        name: parsed.data.name,
+        spriteUrl: parsed.data.spriteUrl,
+      }).returning().get()
+
+      span.setStatus({ code: SpanStatusCode.OK })
+      span.end()
+      return { favorite: result }
+    }
+    catch (e: unknown) {
+      if (!span.ended) {
+        span.setStatus({ code: SpanStatusCode.ERROR, message: String(e) })
+        span.end()
+      }
+      throw e
+    }
+  })
 })
