@@ -31,7 +31,8 @@ export default defineNitroPlugin((nitroApp) => {
   // Auto-trace all API requests
   nitroApp.hooks.hook('request', (event) => {
     const path = getRequestURL(event).pathname
-    if (path === '/api/__otel') return
+    if (path === '/api/__otel')
+      return
 
     const method = getMethod(event)
     const span = tracer.startSpan(`${method} ${path}`, {

@@ -18,7 +18,8 @@ export function useFavoriteToggle() {
   }
 
   async function addFavorite(pokemon: { id: number, name: string, spriteUrl: string }) {
-    if (pendingIds.value.has(pokemon.id)) return
+    if (pendingIds.value.has(pokemon.id))
+      return
     pendingIds.value = new Set([...pendingIds.value, pokemon.id])
 
     try {
@@ -39,7 +40,8 @@ export function useFavoriteToggle() {
   }
 
   async function removeFavorite(pokemonId: number) {
-    if (pendingIds.value.has(pokemonId)) return
+    if (pendingIds.value.has(pokemonId))
+      return
     pendingIds.value = new Set([...pendingIds.value, pokemonId])
 
     try {

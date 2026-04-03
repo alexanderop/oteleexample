@@ -1,7 +1,7 @@
 import { SpanStatusCode, trace } from '@opentelemetry/api'
 import { eq } from 'drizzle-orm'
-import { db } from '~/server/utils/db'
-import { favorites } from '~/server/database/schema'
+import { favorites } from '../../database/schema'
+import { db } from '../../utils/db'
 
 export default defineEventHandler((event) => {
   const pokemonId = Number(getRouterParam(event, 'pokemonId'))

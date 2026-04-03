@@ -30,7 +30,8 @@ export function usePokemonList() {
   let controller: AbortController | null = null
 
   async function fetchPage(newPage: number) {
-    if (controller) controller.abort()
+    if (controller)
+      controller.abort()
     controller = new AbortController()
     const { signal } = controller
 
@@ -48,7 +49,8 @@ export function usePokemonList() {
       }
     }
     catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') return
+      if (e instanceof DOMException && e.name === 'AbortError')
+        return
       if (!signal.aborted) {
         error.value = e as Error
       }

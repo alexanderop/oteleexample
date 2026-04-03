@@ -1,8 +1,8 @@
 import { SpanStatusCode, trace } from '@opentelemetry/api'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod/v4'
-import { db } from '~/server/utils/db'
-import { favorites } from '~/server/database/schema'
+import { favorites } from '../../database/schema'
+import { db } from '../../utils/db'
 
 const favoriteSchema = z.object({
   pokemonId: z.number().int().min(1).max(100000),
@@ -24,6 +24,8 @@ export default defineEventHandler(async (event) => {
     span.setAttribute('db.system', 'sqlite')
     span.setAttribute('pokemon.id', parsed.data.pokemonId)
     span.setAttribute('pokemon.name', parsed.data.name)
+
+    let spanEnded = false
     try {
       const existing = db
         .select()
@@ -34,6 +36,7 @@ export default defineEventHandler(async (event) => {
       if (existing) {
         span.setStatus({ code: SpanStatusCode.ERROR, message: 'Already favorited' })
         span.end()
+        spanEnded = true
         throw createError({ statusCode: 409, statusMessage: 'Already favorited' })
       }
 
@@ -45,10 +48,11 @@ export default defineEventHandler(async (event) => {
 
       span.setStatus({ code: SpanStatusCode.OK })
       span.end()
+      spanEnded = true
       return { favorite: result }
     }
     catch (e: unknown) {
-      if (!span.ended) {
+      if (!spanEnded) {
         span.setStatus({ code: SpanStatusCode.ERROR, message: String(e) })
         span.end()
       }

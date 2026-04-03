@@ -1,10 +1,10 @@
 <template>
   <div>
-    <nav flex justify-center items-center gap-6 py-4 border-b="~ gray-200 dark:gray-700">
-      <NuxtLink to="/pokemon" font-semibold hover:text-teal-500 transition-colors>
+    <nav py-4 flex gap-6 items-center justify-center border-b="~ gray-200 dark:gray-700">
+      <NuxtLink to="/pokemon" font-semibold transition-colors hover:text-teal-500>
         Pokemon
       </NuxtLink>
-      <NuxtLink to="/pokedex" font-semibold hover:text-teal-500 transition-colors>
+      <NuxtLink to="/pokedex" font-semibold transition-colors hover:text-teal-500>
         My Pokedex
       </NuxtLink>
       <DarkToggle />

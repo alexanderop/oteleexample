@@ -11,12 +11,14 @@ const { withSpan } = useTracing('pokemon-detail')
 const { data: favoritesData, refresh: refreshFavorites } = useFavorites()
 
 const isFavorited = computed(() => {
-  if (!pokemon.value || !favoritesData.value) return false
+  if (!pokemon.value || !favoritesData.value)
+    return false
   return favoritesData.value.favorites.some(f => f.pokemonId === pokemon.value!.id)
 })
 
 async function toggleFavorite() {
-  if (!pokemon.value) return
+  if (!pokemon.value)
+    return
   const p = pokemon.value
 
   await withSpan('toggle-favorite', async (span) => {
@@ -37,7 +39,7 @@ async function toggleFavorite() {
 
 <template>
   <div>
-    <NuxtLink to="/pokemon" mb-4 inline-block opacity-75 hover:opacity-100>
+    <NuxtLink to="/pokemon" mb-4 opacity-75 inline-block hover:opacity-100>
       &larr; Back to list
     </NuxtLink>
 
@@ -46,18 +48,18 @@ async function toggleFavorite() {
     </div>
 
     <template v-if="pokemon">
-      <div max-w-md mx-auto>
+      <div mx-auto max-w-md>
         <img
           :src="pokemon.spriteUrl"
           :alt="pokemon.name"
-          w-48 h-48 mx-auto
-          image-rendering-pixelated
+
+          image-rendering-pixelated mx-auto h-48 w-48
         >
 
-        <h1 text-3xl font-bold capitalize mb-2>
+        <h1 text-3xl font-bold mb-2 capitalize>
           {{ pokemon.name }}
         </h1>
-        <p text-sm opacity-50 mb-4>
+        <p text-sm mb-4 opacity-50>
           #{{ String(pokemon.id).padStart(3, '0') }}
         </p>
 
@@ -79,8 +81,8 @@ async function toggleFavorite() {
             <span
               v-for="type in pokemon.types"
               :key="type"
-              px-3 py-1 rounded-full text-sm capitalize
-              bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200
+
+              text-sm text-teal-800 px-3 py-1 rounded-full bg-teal-100 capitalize dark:text-teal-200 dark:bg-teal-900
             >
               {{ type }}
             </span>
@@ -112,12 +114,12 @@ async function toggleFavorite() {
           <h2 text-lg font-semibold mb-2>
             Stats
           </h2>
-          <div max-w-xs mx-auto text-left>
-            <div v-for="stat in pokemon.stats" :key="stat.name" flex items-center gap-2 mb-1>
-              <span text-xs w-28 text-right capitalize opacity-75>{{ stat.name }}</span>
-              <div flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2>
+          <div mx-auto text-left max-w-xs>
+            <div v-for="stat in pokemon.stats" :key="stat.name" mb-1 flex gap-2 items-center>
+              <span text-xs text-right opacity-75 w-28 capitalize>{{ stat.name }}</span>
+              <div rounded-full bg-gray-200 flex-1 h-2 dark:bg-gray-700>
                 <div
-                  bg-teal-500 h-2 rounded-full transition-all
+                  rounded-full bg-teal-500 h-2 transition-all
                   :style="{ width: `${Math.min(100, stat.value / 1.5)}%` }"
                 />
               </div>
@@ -131,12 +133,12 @@ async function toggleFavorite() {
           <h2 text-lg font-semibold mb-2>
             Abilities
           </h2>
-          <div flex gap-2 justify-center flex-wrap>
+          <div flex flex-wrap gap-2 justify-center>
             <span
               v-for="ability in pokemon.abilities"
               :key="ability"
-              text-sm px-3 py-1 rounded-lg capitalize
-              bg-gray-100 dark:bg-gray-800
+
+              text-sm px-3 py-1 rounded-lg bg-gray-100 capitalize dark:bg-gray-800
             >
               {{ ability }}
             </span>

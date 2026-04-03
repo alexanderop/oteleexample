@@ -1,9 +1,12 @@
 import { SpanStatusCode, trace } from '@opentelemetry/api'
 
+const NUMERIC_RE = /^\d+$/
+const ALPHA_RE = /^[a-z-]+$/
+
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')
 
-  if (!id || (!/^\d+$/.test(id) && !/^[a-z-]+$/.test(id))) {
+  if (!id || (!NUMERIC_RE.test(id) && !ALPHA_RE.test(id))) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid Pokemon ID' })
   }
 

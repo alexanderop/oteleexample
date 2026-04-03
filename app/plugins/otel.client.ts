@@ -8,7 +8,8 @@ export default defineNuxtPlugin({
   enforce: 'pre', // Run before all other plugins so OTel is ready before components mount
   setup() {
     const config = useRuntimeConfig()
-    if (!config.public.otelEnabled) return
+    if (!config.public.otelEnabled)
+      return
 
     const provider = new WebTracerProvider({
       resource: resourceFromAttributes({

@@ -1,6 +1,6 @@
 import { SpanStatusCode, trace } from '@opentelemetry/api'
-import { db } from '~/server/utils/db'
-import { favorites } from '~/server/database/schema'
+import { favorites } from '../../database/schema'
+import { db } from '../../utils/db'
 
 export default defineEventHandler(() => {
   const tracer = trace.getTracer('drizzle')

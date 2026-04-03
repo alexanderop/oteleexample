@@ -17,18 +17,18 @@ const { data, pending, page, fetchPage } = usePokemonList()
     </div>
 
     <template v-if="data">
-      <div grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-6>
+      <div mb-6 gap-4 grid grid-cols-2 md:grid-cols-4 sm:grid-cols-3>
         <PokemonCard
           v-for="pokemon in data.results"
-          :key="pokemon.id"
           :id="pokemon.id"
+          :key="pokemon.id"
           :name="pokemon.name"
           :sprite-url="pokemon.spriteUrl"
         />
       </div>
 
       <!-- Inline pagination -->
-      <div flex justify-center items-center gap-4>
+      <div flex gap-4 items-center justify-center>
         <button
           :disabled="page <= 1 || pending"
           class="btn"

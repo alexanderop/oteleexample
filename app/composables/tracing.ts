@@ -12,13 +12,17 @@ export function useTracing(scopeName = 'pokedex-app') {
     attributes?: Attributes,
   ): T | Promise<T> {
     return tracer.startActiveSpan(name, (span) => {
-      if (attributes) span.setAttributes(attributes)
+      if (attributes)
+        span.setAttributes(attributes)
       try {
         const result = fn(span)
         // Duck-type check for thenables (works cross-realm, unlike instanceof Promise)
         if (result != null && typeof (result as any).then === 'function') {
           return (result as Promise<unknown>)
-            .then((v) => { span.setStatus({ code: SpanStatusCode.OK }); return v })
+            .then((v) => {
+              span.setStatus({ code: SpanStatusCode.OK })
+              return v
+            })
             .catch((e: unknown) => {
               span.setStatus({
                 code: SpanStatusCode.ERROR,

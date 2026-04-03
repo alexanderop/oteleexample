@@ -10,17 +10,17 @@ defineProps<{
 <template>
   <NuxtLink
     :to="`/pokemon/${id}`"
-    block rounded-lg border="~ gray-200 dark:gray-700" p-4
-    hover:border-teal-500 hover:shadow-md transition-all
-    text-center
+    border="~ gray-200 dark:gray-700"
+
+    p-4 text-center rounded-lg block transition-all hover:border-teal-500 hover:shadow-md
   >
     <img
       :src="spriteUrl"
       :alt="name"
-      w-24 h-24 mx-auto
-      image-rendering-pixelated
+
+      image-rendering-pixelated mx-auto h-24 w-24
     >
-    <p mt-2 font-semibold capitalize>
+    <p font-semibold mt-2 capitalize>
       {{ name }}
     </p>
     <p text-xs opacity-50>
@@ -30,9 +30,8 @@ defineProps<{
       <span
         v-for="type in types"
         :key="type"
-        text-xs px-2 py-0.5 rounded-full
-        bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200
-        capitalize
+
+        text-xs text-teal-800 px-2 py-0.5 rounded-full bg-teal-100 capitalize dark:text-teal-200 dark:bg-teal-900
       >
         {{ type }}
       </span>
