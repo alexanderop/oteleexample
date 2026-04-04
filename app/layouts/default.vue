@@ -7,6 +7,9 @@
       <NuxtLink to="/pokedex" font-semibold transition-colors hover:text-teal-500>
         My Pokedex
       </NuxtLink>
+      <NuxtLink to="/team" font-semibold transition-colors hover:text-teal-500>
+        Team
+      </NuxtLink>
       <DarkToggle />
     </nav>
     <main px-10 py-10 text-center>

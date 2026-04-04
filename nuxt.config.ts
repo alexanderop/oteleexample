@@ -1,5 +1,6 @@
 import { pwa } from './app/config/pwa'
 import { appDescription } from './app/constants/index'
+import { version as appVersion } from './package.json'
 
 export default defineNuxtConfig({
   modules: [
@@ -41,6 +42,7 @@ export default defineNuxtConfig({
     otelEndpoint: 'http://localhost:4318',
     public: {
       otelEnabled: true,
+      appVersion: appVersion || '0.0.0',
     },
   },
 

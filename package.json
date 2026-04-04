@@ -1,5 +1,6 @@
 {
   "type": "module",
+  "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.32.1",
   "scripts": {
@@ -18,7 +19,10 @@
     "db:studio": "drizzle-kit studio",
     "dev:full": "docker compose up -d && nuxt dev",
     "aspire:up": "docker compose up -d",
-    "aspire:down": "docker compose down"
+    "aspire:down": "docker compose down",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@opentelemetry/api": "catalog:",
@@ -31,6 +35,8 @@
     "@opentelemetry/instrumentation": "catalog:",
     "@opentelemetry/instrumentation-document-load": "catalog:",
     "@opentelemetry/instrumentation-fetch": "catalog:",
+    "@opentelemetry/instrumentation-user-interaction": "catalog:",
+    "@opentelemetry/opentelemetry-browser-detector": "catalog:",
     "@opentelemetry/resources": "catalog:",
     "@opentelemetry/sdk-logs": "catalog:",
     "@opentelemetry/sdk-metrics": "catalog:",
@@ -49,21 +55,25 @@
     "@nuxt/devtools": "catalog:build",
     "@nuxt/eslint": "catalog:build",
     "@nuxtjs/color-mode": "catalog:build",
+    "@opentelemetry/context-async-hooks": "catalog:",
     "@pinia/nuxt": "catalog:build",
     "@types/better-sqlite3": "catalog:",
     "@types/node": "catalog:dev",
     "@unocss/eslint-config": "catalog:build",
     "@unocss/nuxt": "catalog:build",
     "@vite-pwa/nuxt": "catalog:build",
+    "@vitest/coverage-v8": "catalog:dev",
     "@vueuse/core": "catalog:frontend",
     "@vueuse/nuxt": "catalog:build",
     "drizzle-kit": "catalog:",
     "eslint": "catalog:dev",
     "eslint-plugin-format": "catalog:dev",
+    "happy-dom": "catalog:dev",
     "nuxt": "catalog:build",
     "pinia": "catalog:frontend",
     "typescript": "catalog:dev",
     "unocss": "catalog:build",
+    "vitest": "catalog:dev",
     "vue": "catalog:frontend",
     "vue-tsc": "catalog:dev"
   },

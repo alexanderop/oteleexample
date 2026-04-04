@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
     body,
     timeout: 3000,
   }).catch(() => {
-    // Silently drop — Aspire being down should not affect the app
+    getAppMetrics().otelProxyErrors.add(1)
   })
 
   return { ok: true }

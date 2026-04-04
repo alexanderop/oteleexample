@@ -1,80 +1,105 @@
-<p align="center">
-<img src="https://user-images.githubusercontent.com/11247099/140462375-7b7ac4db-35b7-453c-8a05-13d8d20282c4.png" alt="Vitesse" width="600"/>
-</p>
+# Nuxt Pokedex with OpenTelemetry
 
-<h2 align="center">
-<a href="https://github.com/antfu/vitesse">Vitesse</a> for Nuxt 4
-</h2><br>
+A Nuxt 4 Pokedex app with full OpenTelemetry observability — traces, metrics, and logs on both client and server, visualized in the [Aspire Dashboard](https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/dashboard/overview).
 
-<p align="center">
-<br>
-<a href="https://vitesse-nuxt3.netlify.app/">🖥 Online Preview</a>
-<br><br>
-<a href="https://stackblitz.com/github/antfu/vitesse-nuxt"><img src="https://developer.stackblitz.com/img/open_in_stackblitz.svg" alt="Open in StackBlitz" /></a>
-</p>
+Built on the [Vitesse Nuxt](https://github.com/antfu/vitesse-nuxt) template.
 
-## Features
+## Prerequisites
 
-- 💚 [Nuxt 4](https://nuxt.com/) - SSR, ESR, File-based routing, components auto importing, modules, etc.
+- [Node.js](https://nodejs.org/) 20+
+- [pnpm](https://pnpm.io/) 10+
+- [Docker](https://www.docker.com/) (for the Aspire Dashboard)
 
-- ⚡️ Vite - Instant HMR.
-
-- 🎨 [UnoCSS](https://github.com/unocss/unocss) - The instant on-demand atomic CSS engine.
-
-- 😃 Use icons from any icon sets in Pure CSS, powered by [UnoCSS](https://github.com/unocss/unocss).
-
-- 🔥 The `<script setup>` syntax.
-
-- 🍍 [State Management via Pinia](https://github.com/vuejs/pinia), see [./app/composables/user.ts](./app/composables/user.ts).
-
-- 📑 [Layout system](./app/layouts).
-
-- 📥 APIs auto importing - for Composition API, VueUse and custom composables.
-
-- 🏎 Zero-config cloud functions and deploy.
-
-- 🦾 TypeScript, of course.
-
-- 📲 [PWA](https://github.com/vite-pwa/nuxt) with offline support and auto-update behavior.
-
-## Plugins
-
-### Nuxt Modules
-
-- [VueUse](https://github.com/vueuse/vueuse) - collection of useful composition APIs.
-- [ColorMode](https://github.com/nuxt-modules/color-mode) - dark and Light mode with auto detection made easy with Nuxt.
-- [UnoCSS](https://github.com/unocss/unocss) - the instant on-demand atomic CSS engine.
-- [Pinia](https://github.com/vuejs/pinia) - intuitive, type safe, light and flexible Store for Vue.
-- [VitePWA](https://github.com/vite-pwa/nuxt) - zero-config PWA Plugin for Nuxt 4.
-- [DevTools](https://github.com/nuxt/devtools) - unleash Nuxt Developer Experience.
-
-## IDE
-
-We recommend using [VS Code](https://code.visualstudio.com/) with [Volar](https://github.com/johnsoncodehk/volar) to get the best experience (You might want to disable [Vetur](https://vuejs.github.io/vetur/) if you have it).
-
-## Variations
-
-- [vitesse](https://github.com/antfu/vitesse) - Opinionated Vite Starter Template
-- [vitesse-lite](https://github.com/antfu/vitesse-lite) - Lightweight version of Vitesse
-- [vitesse-nuxt-bridge](https://github.com/antfu/vitesse-nuxt-bridge) - Vitesse for Nuxt 2 with Bridge
-- [vitesse-webext](https://github.com/antfu/vitesse-webext) - WebExtension Vite starter template
-
-## Try it now!
-
-### Online
-
-<a href="https://stackblitz.com/github/antfu/vitesse-nuxt"><img src="https://developer.stackblitz.com/img/open_in_stackblitz.svg" alt=""></a>
-
-### GitHub Template
-
-[Create a repo from this template on GitHub](https://github.com/antfu/vitesse-nuxt/generate).
-
-### Clone to local
-
-If you prefer to do it manually with the cleaner git history
+## Quick Start
 
 ```bash
-npx degit antfu/vitesse-nuxt my-nuxt-app
-cd my-nuxt-app
-pnpm i # If you don't have pnpm installed, run: npm install -g pnpm
+# Install dependencies
+pnpm install
+
+# Start Aspire Dashboard + Nuxt dev server
+pnpm dev:full
+
+# Or start them separately:
+pnpm aspire:up    # Start Aspire Dashboard (Docker)
+pnpm dev          # Start Nuxt dev server
 ```
+
+- **App**: http://localhost:3000
+- **Aspire Dashboard** (traces, metrics, logs): http://localhost:18888
+
+## Database Setup
+
+The app uses SQLite via Drizzle ORM. Push the schema to create the database:
+
+```bash
+pnpm db:push
+```
+
+The database file is created at `data/pokedex.db`.
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `pnpm dev` | Start Nuxt dev server |
+| `pnpm dev:full` | Start Aspire Dashboard + Nuxt dev server |
+| `pnpm build` | Production build |
+| `pnpm start` | Run production build |
+| `pnpm lint` | Run ESLint |
+| `pnpm typecheck` | Run type checking (vue-tsc) |
+| `pnpm test` | Run tests (vitest, watch mode) |
+| `pnpm test:run` | Run tests once |
+| `pnpm db:push` | Push Drizzle schema to SQLite |
+| `pnpm db:generate` | Generate Drizzle migrations |
+| `pnpm db:studio` | Open Drizzle Studio |
+| `pnpm aspire:up` | Start Aspire Dashboard container |
+| `pnpm aspire:down` | Stop Aspire Dashboard container |
+
+## How OpenTelemetry Works
+
+This project demonstrates end-to-end distributed tracing across client and server:
+
+```
+Browser (client spans)
+  │
+  ├─ fetch with traceparent header ──► Nuxt Server (server spans)
+  │                                      │
+  └─ traces via /api/__otel proxy ──►  Aspire Dashboard ◄── server traces via OTLP
+```
+
+### Server-side (`server/plugins/otel.ts`)
+
+A Nitro plugin registers `NodeTracerProvider`, `LoggerProvider`, and `MeterProvider`. It hooks into Nitro's request lifecycle and extracts the W3C `traceparent` header from incoming requests to link server spans as children of client fetch spans.
+
+### Client-side (`app/plugins/otel.client.ts`)
+
+Registers `WebTracerProvider` with auto-instrumentation for `fetch` and document load. Traces are exported to `/api/__otel`, a server proxy that forwards them to Aspire (avoiding CORS issues).
+
+### Router tracing (`app/plugins/router-tracing.client.ts`)
+
+Automatically creates spans for Vue Router navigations.
+
+### Distributed tracing
+
+Client fetch spans inject a `traceparent` header → the server extracts that context → server spans nest as children → you get a full end-to-end trace in the Aspire Dashboard.
+
+## Configuration
+
+OpenTelemetry can be configured via Nuxt runtime config:
+
+| Variable | Scope | Default | Description |
+|---|---|---|---|
+| `otelEndpoint` | Server | `http://localhost:4318` | OTLP HTTP endpoint |
+| `public.otelEnabled` | Client | `true` | Enable/disable client-side tracing |
+
+Set via environment variables (`NUXT_OTEL_ENDPOINT`, `NUXT_PUBLIC_OTEL_ENABLED`) or in `nuxt.config.ts`.
+
+## Tech Stack
+
+- **Framework**: [Nuxt 4](https://nuxt.com/) (compatibility mode)
+- **Styling**: [UnoCSS](https://unocss.dev/)
+- **State**: [Pinia](https://pinia.vuejs.org/)
+- **Database**: SQLite + [Drizzle ORM](https://orm.drizzle.team/)
+- **Observability**: [OpenTelemetry](https://opentelemetry.io/) + [Aspire Dashboard](https://learn.microsoft.com/en-us/dotnet/aspire/fundamentals/dashboard/overview)
+- **Testing**: [Vitest](https://vitest.dev/)
+- **Linting**: [@antfu/eslint-config](https://github.com/antfu/eslint-config)

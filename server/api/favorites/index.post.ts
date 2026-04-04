@@ -35,10 +35,15 @@ export default defineEventHandler(async (event) => {
       spriteUrl: parsed.data.spriteUrl,
     }).returning().get()
 
+    getAppMetrics().favoritesChanged.add(1)
+
+    logInfo(`Created favorite: ${parsed.data.name}`, { 'pokemon.id': parsed.data.pokemonId, 'pokemon.name': parsed.data.name })
+
     return { favorite: result }
   }, {
     'db.system': 'sqlite',
+    'db.statement': 'INSERT INTO favorites (pokemon_id, name, sprite_url) VALUES (?, ?, ?)',
     'pokemon.id': parsed.data.pokemonId,
     'pokemon.name': parsed.data.name,
-  }, event.context._otelCtx)
+  })
 })

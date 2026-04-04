@@ -1,7 +1,13 @@
-import type { Span } from '@opentelemetry/api'
+import type { Context, Span } from '@opentelemetry/api'
 
 declare module 'h3' {
   interface H3EventContext {
-    _otelSpan?: Span
+    otel?: {
+      span: Span
+      ctx: Context
+      startTime: number
+      method: string
+      path: string
+    }
   }
 }

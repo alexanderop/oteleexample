@@ -7,10 +7,16 @@ export default defineEventHandler(async (event) => {
   const offset = (page - 1) * limit
 
   return withSpan('pokeapi', 'pokeapi.list', async () => {
+    const start = performance.now()
     const response = await $fetch<{
       count: number
       results: { name: string, url: string }[]
     }>(`https://pokeapi.co/api/v2/pokemon?offset=${offset}&limit=${limit}`)
+    const duration = (performance.now() - start) / 1000
+
+    const { pokeapiCallCount, pokeapiDuration } = getAppMetrics()
+    pokeapiCallCount.add(1, { 'pokeapi.endpoint': 'list' })
+    pokeapiDuration.record(duration, { 'pokeapi.endpoint': 'list' })
 
     const results = response.results.map((p) => {
       const id = Number(p.url.split('/').filter(Boolean).pop())
@@ -21,11 +27,13 @@ export default defineEventHandler(async (event) => {
       }
     })
 
+    logInfo(`Fetched ${results.length} pokemon from PokeAPI (page ${page})`, { 'pokemon.page': page, 'pokemon.count': results.length })
+
     return {
       results,
       count: response.count,
       page,
       totalPages: Math.ceil(response.count / limit),
     }
-  }, { 'pokemon.page': page, 'pokemon.limit': limit }, event.context._otelCtx)
+  }, { 'pokemon.page': page, 'pokemon.limit': limit })
 })

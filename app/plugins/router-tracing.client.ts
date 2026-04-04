@@ -1,9 +1,10 @@
 import type { Span } from '@opentelemetry/api'
-import { SpanStatusCode, trace } from '@opentelemetry/api'
+import { context, SpanStatusCode } from '@opentelemetry/api'
+import { getTracer } from '~/utils/tracing'
 
 export default defineNuxtPlugin(() => {
   const router = useRouter()
-  const tracer = trace.getTracer('pokedex-router')
+  const tracer = getTracer('pokedex-router')
 
   router.beforeEach((to, from) => {
     const span = tracer.startSpan('navigation', {
@@ -12,7 +13,7 @@ export default defineNuxtPlugin(() => {
         'route.to': to.fullPath,
         'route.name': String(to.name ?? ''),
       },
-    })
+    }, context.active())
     to.meta._otelSpan = span
   })
 
@@ -22,6 +23,7 @@ export default defineNuxtPlugin(() => {
       return
 
     if (failure) {
+      span.recordException(failure)
       span.setStatus({ code: SpanStatusCode.ERROR, message: failure.message })
     }
     else {

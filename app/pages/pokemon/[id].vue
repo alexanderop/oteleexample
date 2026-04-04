@@ -3,9 +3,13 @@ definePageMeta({
   layout: 'default',
 })
 
+useComponentTracing('PokemonDetail')
+
 const route = useRoute()
 const { data: pokemon, pending } = usePokemon(route.params.id as string)
 const { addFavorite, removeFavorite, isPending } = useFavoriteToggle()
+const { addPokemon: addToTeam, isPending: isTeamPending } = useTeamActions()
+const { data: teamData } = useTeam()
 
 const { data: favoritesData, refresh: refreshFavorites } = useFavorites()
 
@@ -14,6 +18,26 @@ const isFavorited = computed(() => {
     return false
   return favoritesData.value.favorites.some(f => f.pokemonId === pokemon.value!.id)
 })
+
+const isOnTeam = computed(() => {
+  if (!pokemon.value || !teamData.value)
+    return false
+  return teamData.value.members.some(m => m.pokemonId === pokemon.value!.id)
+})
+
+const teamFull = computed(() => (teamData.value?.members.length ?? 0) >= 6)
+
+async function handleAddToTeam() {
+  if (!pokemon.value)
+    return
+  await withSpan('team.addFromDetail', async (span) => {
+    span.setAttribute('pokemon.id', pokemon.value!.id)
+    span.setAttribute('pokemon.name', pokemon.value!.name)
+    const result = await addToTeam(pokemon.value!.id)
+    if (result)
+      teamData.value = result
+  })
+}
 
 async function toggleFavorite() {
   if (!pokemon.value)
@@ -62,13 +86,22 @@ async function toggleFavorite() {
           #{{ String(pokemon.id).padStart(3, '0') }}
         </p>
 
-        <button
-          class="btn mb-6"
-          :disabled="isPending(pokemon.id)"
-          @click="toggleFavorite"
-        >
-          {{ isFavorited ? '♥ Unfavorite' : '♡ Favorite' }}
-        </button>
+        <div mb-6 flex gap-2 justify-center>
+          <button
+            class="btn"
+            :disabled="isPending(pokemon.id)"
+            @click="toggleFavorite"
+          >
+            {{ isFavorited ? '♥ Unfavorite' : '♡ Favorite' }}
+          </button>
+          <button
+            class="btn"
+            :disabled="isOnTeam || teamFull || isTeamPending(pokemon.id)"
+            @click="handleAddToTeam"
+          >
+            {{ isOnTeam ? '✓ On Team' : teamFull ? 'Team Full' : '+ Add to Team' }}
+          </button>
+        </div>
 
         <div mb-4>
           <h2 text-lg font-semibold mb-2>

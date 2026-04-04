@@ -11,6 +11,7 @@ export default defineEventHandler(async (event) => {
   }
 
   return withSpan('pokeapi', 'pokeapi.detail', async () => {
+    const start = performance.now()
     const pokemon = await $fetch<{
       id: number
       name: string
@@ -21,6 +22,13 @@ export default defineEventHandler(async (event) => {
       abilities: { ability: { name: string } }[]
       sprites: { front_default: string }
     }>(`https://pokeapi.co/api/v2/pokemon/${id}`)
+    const duration = (performance.now() - start) / 1000
+
+    const { pokeapiCallCount, pokeapiDuration } = getAppMetrics()
+    pokeapiCallCount.add(1, { 'pokeapi.endpoint': 'detail' })
+    pokeapiDuration.record(duration, { 'pokeapi.endpoint': 'detail' })
+
+    logInfo(`Fetched pokemon detail: ${pokemon.name}`, { 'pokemon.id': pokemon.id, 'pokemon.name': pokemon.name })
 
     return {
       id: pokemon.id,
@@ -35,5 +43,5 @@ export default defineEventHandler(async (event) => {
       })),
       abilities: pokemon.abilities.map(a => a.ability.name),
     }
-  }, { 'pokemon.id': id }, event.context._otelCtx)
+  }, { 'pokemon.id': id })
 })

@@ -12,7 +12,16 @@ export default defineEventHandler((event) => {
 
   return withSpan('drizzle', 'db.favorites.delete', () => {
     db.delete(favorites).where(eq(favorites.pokemonId, pokemonId)).run()
+
+    getAppMetrics().favoritesChanged.add(-1)
+
+    logInfo(`Deleted favorite: ${pokemonId}`, { 'pokemon.id': pokemonId })
+
     setResponseStatus(event, 204)
     return null
-  }, { 'db.system': 'sqlite', 'pokemon.id': pokemonId }, event.context._otelCtx)
+  }, {
+    'db.system': 'sqlite',
+    'db.statement': 'DELETE FROM favorites WHERE pokemon_id = ?',
+    'pokemon.id': pokemonId,
+  })
 })
