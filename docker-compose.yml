@@ -1,0 +1,10 @@
+services:
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:9.0
+    container_name: aspire-dashboard
+    ports:
+      - '127.0.0.1:18888:18888' # Dashboard UI (localhost only)
+      - '127.0.0.1:4317:18889' # OTLP gRPC (localhost only)
+      - '127.0.0.1:4318:18889' # OTLP HTTP (localhost only)
+    environment:
+      - DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS=true
